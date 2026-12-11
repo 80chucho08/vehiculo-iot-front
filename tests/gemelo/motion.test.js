@@ -61,11 +61,29 @@ test('alcanzar el límite detiene el movimiento y emite "limit"', () => {
   assert.ok(Math.abs(k.pose.turret - JOINTS.turret.maxDeg * RAD) < 1e-9);
 });
 
-test('delta grande (pestaña congelada) se acota', () => {
+test('pestaña congelada: se pone al día en subpasos sin pasar el plazo autorizado', () => {
   const { k, m } = setup();
   m.start({ code: 12, durationMs: 3000, now: 0 });
-  m.step(5, 5000);
-  assert.ok(k.pose.x <= TRACKS.driveSpeedCmS * SAFETY.maxDeltaS + 1e-9);
+  const ev = m.step(5, 5000);
+  assert.ok(Math.abs(k.pose.x - TRACKS.driveSpeedCmS * 3) < 1e-6);
+  assert.ok(ev.some((e) => e.type === 'deadline'));
+  assert.equal(m.status.active, null);
+});
+
+test('pestaña congelada: los límites se respetan en cada subpaso', () => {
+  const { k, m } = setup();
+  m.start({ code: 11, durationMs: 3000, now: 0 });
+  const ev = m.step(5, 5000);
+  assert.ok(ev.some((e) => e.type === 'limit' && e.kind === 'turret'));
+  assert.ok(k.pose.turret <= JOINTS.turret.maxDeg * RAD + 1e-9);
+});
+
+test('tras volver de oculto (primer cuadro dt=0) integra el tiempo real transcurrido', () => {
+  const { k, m } = setup();
+  m.start({ code: 12, durationMs: 2000, now: 0 });
+  m.step(0, 1500); // primer cuadro tras reanudar: no integra
+  m.step(0.016, 1516);
+  assert.ok(Math.abs(k.pose.x - TRACKS.driveSpeedCmS * 1.516) < 1e-6);
 });
 
 test('velocidad ×2 (toggle 7) duplica la tasa estimada', () => {
