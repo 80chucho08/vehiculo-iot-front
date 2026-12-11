@@ -83,22 +83,26 @@ export function createTwinMotion({ kinematics, safety = SAFETY } = {}) {
   }
 
   /**
-   * Avanza dt segundos (ya acotado por el bucle) hasta el instante `now` (ms).
+   * Avanza hasta el instante `now` (ms). Integra el tiempo REAL transcurrido desde el último paso (no solo `dt`),
+   * en subpasos de `maxDeltaS`: si la pestaña estuvo oculta o el cuadro llegó tarde, el gemelo se pone al día sin
+   * saltos (cada subpaso respeta límites y piso) y nunca integra más allá del plazo autorizado.
    * @returns {Array<{type:'deadline'|'limit', code:number, kind?:string}>}
    */
   function step(dt, now) {
     const events = [];
     if (!active || !(dt > 0)) return events;
-    dt = Math.min(dt, safety.maxDeltaS);
-    // No se integra más allá del plazo autorizado (aunque el cuadro llegue tarde).
+    const elapsed = Number.isFinite(now) ? Math.max(0, (now - active.lastNow) / 1000) : dt;
     const remaining = Math.max(0, (active.deadline - active.lastNow) / 1000);
-    const eff = Math.min(dt, remaining);
+    let eff = Math.min(elapsed, remaining);
     active.lastNow = now;
     const r = motionRates(active.motion, { speedFactor: speedX2 ? SPEED_X2_FACTOR : 1 });
     let hit = false;
-    if (eff > 0) {
-      if (r.joint) hit = kinematics.moveJoint(r.joint, r.rate, eff);
-      else if (r.vL !== undefined) hit = kinematics.driveTracks(r.vL, r.vR, eff);
+    while (eff > 1e-9 && !hit) {
+      const h = Math.min(eff, safety.maxDeltaS);
+      if (r.joint) hit = kinematics.moveJoint(r.joint, r.rate, h);
+      else if (r.vL !== undefined) hit = kinematics.driveTracks(r.vL, r.vR, h);
+      else break;
+      eff -= h;
     }
     if (hit) {
       const kind = r.joint ?? 'piso';
