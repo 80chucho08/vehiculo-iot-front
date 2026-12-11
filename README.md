@@ -23,7 +23,8 @@
 12. [Experiencia de Usuario y Accesibilidad](#-experiencia-de-usuario-y-accesibilidad)
 13. [MONITOREO](#-monitoreo)
 14. [ADMINISTRACIÓN y roles](#-administración-administracionhtml-práctica-43)
-15. [Créditos](#-créditos)
+15. [GEMELO DIGITAL (práctica 5.4)](#-gemelo-digital-gemelohtml-práctica-54)
+16. [Créditos](#-créditos)
 
 ---
 
@@ -417,6 +418,24 @@ python -m http.server 3000 --bind 127.0.0.1
 ```
 
 Luego abre `http://127.0.0.1:3000/administracion.html?api=http://127.0.0.1:8010`. El parámetro `?api=` solo se acepta en `localhost`/`127.0.0.1` y solo con hosts locales; en GitHub Pages siempre se usa la API de producción. Si el navegador recibe los `.js` como `text/plain` (pasa con el `http.server` de Python en algunos Windows) o mezcla módulos de versiones distintas por caché, usa `python .claude/servidor_local.py 3000 localhost`: fuerza el tipo MIME correcto y `Cache-Control: no-store`.
+
+## 🧊 GEMELO DIGITAL (`gemelo.html`, práctica 5.4)
+
+Modelo 3D articulado de la excavadora 970 (Three.js) como elemento central, movido por las **cuatro modalidades**
+(joystick, gestos, giroscopio y voz con confirmación) a través de un controlador común: una fuente activa a la vez y
+DETENER al cambiar. **DEMO** (predeterminado) solo mueve el simulador; **REAL** exige armado manual, envía REST y
+anima el modelo únicamente con eventos WSS válidos, distinguiendo *aceptado*, *reportado* y *telemetría*.
+
+El botón **Módulos** de la barra superior (en todas las páginas) da acceso directo al gemelo y a las prácticas de
+visión por computadora (5.1), electrónica sensorial (5.2) e IA por voz (5.3); en pantallas angostas también lista
+las páginas de CONTROL.
+
+- Documentación completa: [`docs/gemelo/README.md`](docs/gemelo/README.md) (arquitectura, jerarquía, tabla real de
+  movimientos, contratos y seguridad).
+- Medidas y comparación de seis vistas: [`docs/gemelo/medidas.md`](docs/gemelo/medidas.md).
+- Pruebas A–F: [`docs/gemelo/pruebas.md`](docs/gemelo/pruebas.md). Unitarias: `npm test`.
+
+---
 
 ## 👤 Créditos
 

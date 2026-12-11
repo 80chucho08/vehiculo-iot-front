@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es" data-tema="hielo">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Carrito Jesus · gemelo digital 3D de la excavadora IoT (DEMO y REAL)">
+  <title>Carrito Jesus · Gemelo digital</title>
+  <meta name="theme-color" content="#1E2028">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Three.js por CDN con versión fijada (sin build). El import map va ANTES de cualquier módulo. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/gemelo.css">
+  <script type="module" src="assets/js/core/tema.js"></script>
+  <script type="module" src="assets/js/gemelo/main.js"></script>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="logo-marca" viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="14" fill="currentColor"/><text class="logo-texto" x="24" y="31.5" text-anchor="middle" font-size="19">CJ</text></symbol>
+    <symbol id="i-wss" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 15.8a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/><path d="M2 9a14.5 14.5 0 0 1 20 0"/></symbol>
+    <symbol id="i-servidor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-bd" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-pantalla" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-detener" viewBox="0 0 24 24"><path d="M8.2 2.5h7.6l5.7 5.7v7.6l-5.7 5.7H8.2l-5.7-5.7V8.2Z"/><path d="M9 12h6"/></symbol>
+    <symbol id="i-camara" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol>
+  </svg>
+  <main class="gemelo-app">
+    <header class="app-header panel">
+      <div class="brand"><svg class="brand-logo" role="img" aria-label="Carrito Jesus"><use href="#logo-marca"/></svg><div><h1 id="app-name">Gemelo digital</h1><p id="vehicle-name">Unidad sin identificar</p></div></div>
+      <section class="health" aria-label="Estado de servicios">
+        <article class="status-card" data-estado="cargando" id="api-status" title="Servidor AWS · API de 21 servicios"><span class="status-icon" aria-hidden="true"><svg class="icono"><use href="#i-servidor"/></svg></span><div><h2><span class="label-larga">API AWS</span><span class="label-corta" aria-hidden="true">API</span></h2><p>Comprobando</p></div><span class="status-pulse" aria-hidden="true"></span></article>
+        <article class="status-card" data-estado="cargando" id="ws-status" title="WebSocket WSS"><span class="status-icon" aria-hidden="true"><svg class="icono"><use href="#i-wss"/></svg></span><div><h2><span class="label-larga">WSS</span><span class="label-corta" aria-hidden="true">WSS</span></h2><p>Conectando</p></div><span class="status-pulse" aria-hidden="true"></span></article>
+        <article class="status-card" data-estado="cargando" id="db-status" title="Amazon RDS MySQL"><span class="status-icon" aria-hidden="true"><svg class="icono"><use href="#i-bd"/></svg></span><div><h2><span class="label-larga">RDS</span><span class="label-corta" aria-hidden="true">RDS</span></h2><p>Sin verificar</p></div><span class="status-pulse" aria-hidden="true"></span></article>
+      </section>
+      <div class="header-actions">
+        <nav class="app-nav" data-nav aria-label="Secciones"><a class="nav-link" href="index.html">Control</a></nav>
+        <button id="settings-open" type="button" aria-label="Ajustes y sesión" title="Ajustes y sesión"><svg class="icono" aria-hidden="true"><use href="#i-ajustes"/></svg></button>
+      </div>
+    </header>
+
+    <section class="visor panel" id="visor" aria-label="Visor 3D del gemelo digital">
+      <div class="visor-lienzo" id="twin-container">
+        <div class="visor-carga" id="twin-loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="twin-loading-text">Cargando modelo 3D…</span></div>
+        <div class="hud hud-superior">
+          <span class="insignia" id="hud-mode" data-modo="DEMO">DEMO</span>
+          <span class="insignia insignia-pose" id="hud-pose" data-pose="estimada" title="Sin sensores de posición: la pose se ESTIMA integrando las órdenes en el tiempo">Pose estimada</span>
+          <span class="insignia" id="hud-source">Fuente: joystick</span>
+        </div>
+        <div class="hud hud-inferior" aria-live="polite">
+          <p><span class="hud-etq">Último comando</span> <strong id="hud-last">—</strong></p>
+          <p><span class="hud-etq">Movimiento</span> <strong id="hud-active">detenido</strong></p>
+          <p class="hud-metricas"><span id="hud-fps">— FPS</span> · <span id="hud-latency" title="Latencia entre la recepción del evento WSS y el siguiente cuadro dibujado">latencia —</span></p>
+        </div>
+        <div class="visor-botones">
+          <button type="button" class="tecla-icono" id="view-reset" title="Restablecer vista (solo cámara)" aria-label="Restablecer vista de cámara"><svg class="icono" aria-hidden="true"><use href="#i-camara"/></svg></button>
+          <button type="button" class="tecla-icono" id="view-fullscreen" title="Pantalla completa" aria-label="Pantalla completa del visor"><svg class="icono" aria-hidden="true"><use href="#i-pantalla"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mando panel" aria-label="Mando del gemelo">
+      <div class="bloque modo-bloque">
+        <div class="modo-switch" role="radiogroup" aria-label="Modalidad de operación">
+          <button type="button" role="radio" id="mode-demo" aria-checked="true">DEMO</button>
+          <button type="button" role="radio" id="mode-real" aria-checked="false">REAL</button>
+        </div>
+        <div class="real-panel" id="real-panel" hidden>
+          <p class="real-unidad">Unidad: <strong id="real-vehicle">—</strong> · <span id="real-armed" data-armado="false">DESARMADO</span></p>
+          <ul class="requisitos" id="real-reqs" aria-label="Requisitos para armar"></ul>
+          <label class="check"><input type="checkbox" id="real-safety"> Zona despejada, parada local y watchdog físico verificados</label>
+          <div class="fila-botones"><button type="button" class="tecla btn-primary" id="real-arm">Armar REAL</button><button type="button" class="tecla" id="real-disarm">Desarmar</button></div>
+        </div>
+        <dl class="estados" aria-label="Estado de la orden">
+          <div><dt>Solicitado</dt><dd id="st-requested">—</dd></div>
+          <div><dt>Aceptado (API)</dt><dd id="st-accepted">—</dd></div>
+          <div><dt>Reportado (WSS)</dt><dd id="st-reported">—</dd></div>
+          <div><dt>DETENER</dt><dd id="st-stop">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="bloque">
+        <div class="fuentes-tabs" role="tablist" aria-label="Modalidad de entrada (una activa)">
+          <button type="button" role="tab" data-source="joystick" aria-selected="true" aria-controls="src-joystick" id="tab-joystick">Joystick</button>
+          <button type="button" role="tab" data-source="gestos" aria-selected="false" aria-controls="src-gestos" id="tab-gestos">Gestos</button>
+          <button type="button" role="tab" data-source="giroscopio" aria-selected="false" aria-controls="src-giroscopio" id="tab-giroscopio">Giroscopio</button>
+          <button type="button" role="tab" data-source="voz" aria-selected="false" aria-controls="src-voz" id="tab-voz">Voz</button>
+        </div>
+
+        <div class="fuente-panel" role="tabpanel" id="src-joystick" aria-labelledby="tab-joystick">
+          <div class="joysticks">
+            <div class="joystick-mini"><div class="joystick-control" id="joy-orugas" role="application" tabindex="0" aria-label="Joystick de orugas: arriba avanza, abajo retrocede, lados giran" data-estado="ok"><span class="joystick-knob" id="joy-orugas-knob" data-direction="centro" aria-hidden="true"></span></div><p>ORUGAS</p></div>
+            <div class="joystick-mini"><div class="joystick-control" id="joy-pala" role="application" tabindex="0" aria-label="Joystick de pala y cabina: arriba sube, abajo baja, lados giran la cabina" data-estado="ok"><span class="joystick-knob" id="joy-pala-knob" data-direction="centro" aria-hidden="true"></span></div><p>PALA · CABINA</p></div>
+          </div>
+          <div class="toggles" id="toggles" aria-label="Sistemas (toggle)"></div>
+        </div>
+
+        <div class="fuente-panel" role="tabpanel" id="src-gestos" aria-labelledby="tab-gestos" hidden>
+          <video id="gest-video" class="gest-video" playsinline muted aria-label="Vista previa de la cámara (no se transmite)"></video>
+          <p class="fuente-estado" id="gest-status" role="status">Cámara apagada.</p>
+          <label class="check"><input type="checkbox" id="gest-invert"> Invertir manos (si la cámara llega espejada)</label>
+          <p class="ayuda">Izq.: inclinar = girar orugas · índice ↑ = avanzar · V = retroceder. Der.: inclinar = cabina · índice ↑/↓ = pala · pinza = luz. Puño = DETENER.</p>
+        </div>
+
+        <div class="fuente-panel" role="tabpanel" id="src-giroscopio" aria-labelledby="tab-giroscopio" hidden>
+          <p class="fuente-estado" id="giro-status" role="status">Sensores apagados.</p>
+          <p class="lecturas" id="giro-readings">—</p>
+          <button type="button" class="tecla" id="giro-calibrate" disabled>Recalibrar neutral</button>
+          <p class="ayuda">Adelante/atrás = avanzar/retroceder · lados = orugas · girar el teléfono = cabina · sacudida ↑/↓ = pulso de pala.</p>
+        </div>
+
+        <div class="fuente-panel" role="tabpanel" id="src-voz" aria-labelledby="tab-voz" hidden>
+          <div class="fila-botones">
+            <button type="button" class="tecla btn-primary" id="voz-record" aria-pressed="false" disabled>Hablar</button>
+            <label class="sr-only" for="voz-provider">Proveedor de IA</label><select id="voz-provider"></select>
+          </div>
+          <div class="fila-botones"><label class="sr-only" for="voz-text">Orden escrita</label><input id="voz-text" type="text" maxlength="200" placeholder="o escribe: «sube la pala un segundo»" autocomplete="off"><button type="button" class="tecla" id="voz-send" disabled>Interpretar</button></div>
+          <p class="fuente-estado" id="voz-status" role="status">Micrófono apagado.</p>
+          <p class="propuesta">Propuesta: <strong id="voz-proposal">—</strong></p>
+          <div class="fila-botones"><button type="button" class="tecla btn-primary" id="voz-confirm" disabled>Confirmar</button><button type="button" class="tecla" id="voz-discard" disabled>Descartar</button></div>
+        </div>
+      </div>
+
+      <details class="bloque articulaciones" id="joints-panel">
+        <summary>Prueba de articulaciones (solo DEMO)</summary>
+        <div id="joints-list" class="joints-list"></div>
+        <div class="fila-botones"><button type="button" class="tecla" id="pose-reset">Pose inicial (reset visual)</button><label class="check"><input type="checkbox" id="axes-toggle"> Ejes</label></div>
+        <p class="ayuda">Reset visual: solo devuelve el modelo a su pose inicial. NO mueve ni reinicia el vehículo físico.</p>
+      </details>
+
+      <details class="bloque">
+        <summary>Registro</summary>
+        <ol class="registro" id="twin-log" aria-live="polite"></ol>
+      </details>
+    </section>
+
+    <button class="stop-button stop-flotante" id="stop-button" type="button" aria-label="DETENER: detiene la animación y solicita la parada física"><svg class="icono" aria-hidden="true"><use href="#i-detener"/></svg><span>DETENER</span></button>
+    <footer class="app-credits" id="app-credits"></footer>
+
+    <dialog id="settings-sheet" class="sheet vidrio">
+      <button class="sheet-close" data-close="settings-sheet" type="button" aria-label="Cerrar ajustes"><svg class="icono" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+      <h2>Ajustes y sesión</h2>
+      <div data-selector-unidad hidden></div>
+      <section id="session-box" aria-label="Sesión">
+        <p id="session-info">Sin sesión: DEMO funciona sin cuenta; REAL y la voz la necesitan.</p>
+        <form id="login-form" class="login-form">
+          <label>Correo <input type="email" id="login-email" autocomplete="username" required></label>
+          <label>Contraseña <input type="password" id="login-password" autocomplete="current-password" required></label>
+          <button type="submit" class="tecla btn-primary">Iniciar sesión</button>
+        </form>
+        <button type="button" class="tecla" id="logout" hidden>Cerrar sesión</button>
+      </section>
+      <label>Tema <select id="theme-select" aria-label="Tema de color"><option value="hielo">Hielo</option><option value="ambar">Ámbar</option><option value="esmeralda">Esmeralda</option></select></label>
+    </dialog>
+  </main>
+</body></html>
