@@ -131,7 +131,7 @@ function renderControllerState(s = controller.state) {
   $('st-reported').textContent = s.reported ? `${label(s.reported.code)} · ${s.reported.phase}` : real ? 'esperando evento WSS' : '—';
   $('st-stop').textContent = s.stop ? `${s.stop.state} · ${s.stop.reason}` : '—';
   if (s.requested) $('hud-last').textContent = `${label(s.requested.code)} (${s.requested.source})`;
-  for (const id of ['joints-list', 'pose-reset']) $(id).toggleAttribute('inert', real && s.armed);
+  $('joints-list').toggleAttribute('inert', real && s.armed);
   renderRequirements();
 }
 
@@ -318,11 +318,15 @@ $('joints-list').replaceChildren(...Object.entries(JOINTS).map(([name, j]) => {
   row.append(t, out, input);
   return row;
 }));
-$('pose-reset').addEventListener('click', () => {
-  void controller.stop('reset visual');
+// Pose inicial: regresa SOLO el modelo 3D (grúa, cabina y posición) a la pose básica. Antes detiene todo; el
+// vehículo físico no se mueve. En REAL sirve para realinear el gemelo cuando acomodas la grúa real a mano.
+function poseInicial() {
+  void controller.stop('pose inicial');
   motion.reset();
-  setPoseKnown(true, 'Reset VISUAL: el modelo volvió a la pose inicial (el vehículo físico no se mueve).');
-});
+  setPoseKnown(true, 'Pose inicial: el modelo volvió a la posición básica (el vehículo físico no se mueve).');
+}
+$('pose-reset').addEventListener('click', poseInicial);
+$('pose-home').addEventListener('click', poseInicial);
 
 // ===================== visor 3D =====================
 let scene = null;
