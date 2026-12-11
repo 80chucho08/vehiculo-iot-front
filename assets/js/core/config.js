@@ -18,10 +18,20 @@ export const ANIO = 2026;
 // Para agregar una página nueva basta con añadir una entrada aquí.
 export const PAGINAS = Object.freeze([
   Object.freeze({ id: 'control', href: 'index.html', etiqueta: 'Control', icono: 'control' }),
+  Object.freeze({ id: 'gemelo', href: 'gemelo.html', etiqueta: 'Gemelo 3D', icono: 'gemelo' }),
   Object.freeze({ id: 'monitoreo', href: 'monitoreo.html', etiqueta: 'Monitoreo', icono: 'monitoreo' }),
   Object.freeze({ id: 'eventos', href: 'eventos.html', etiqueta: 'Eventos', icono: 'eventos' }),
   Object.freeze({ id: 'catalogo', href: 'catalogo.html', etiqueta: 'Catálogo', icono: 'catalogo' }),
   Object.freeze({ id: 'administracion', href: 'administracion.html', etiqueta: 'Administración', icono: 'administracion' })
+]);
+
+// Módulos de la materia a los que CONTROL da acceso directo (botón «Módulos» de la barra superior).
+// `externo`: otra aplicación publicada (se abre con su propio inicio de sesión; usa la misma API).
+export const MODULOS = Object.freeze([
+  Object.freeze({ id: 'gemelo', href: 'gemelo.html', etiqueta: 'Gemelo digital 3D', detalle: 'Práctica 5.4 · modelo articulado con DEMO y REAL', icono: 'gemelo', externo: false }),
+  Object.freeze({ id: 'vision', href: 'https://practica-5-1-cv-iot-lemon.vercel.app/', etiqueta: 'Visión por computadora', detalle: 'Práctica 5.1 · control con las manos', icono: 'vision', externo: true }),
+  Object.freeze({ id: 'sensores', href: 'https://80chucho08.github.io/practica-5-2-sensores-iot/', etiqueta: 'Electrónica sensorial', detalle: 'Práctica 5.2 · giroscopio y acelerómetro', icono: 'sensores', externo: true }),
+  Object.freeze({ id: 'voz', href: 'https://80chucho08.github.io/practica-5-3-ia-iot/', etiqueta: 'IA por voz', detalle: 'Práctica 5.3 · órdenes habladas con confirmación', icono: 'voz', externo: true })
 ]);
 
 // ===== ADMINISTRACIÓN (4.3) · rutas verificadas en /openapi.json de la API 1.1.0 =====

@@ -1,0 +1,9 @@
+{
+  "name": "control-iot",
+  "private": true,
+  "type": "module",
+  "description": "CONTROL IoT (sitio estático). Solo se usa para correr las pruebas unitarias del gemelo digital.",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
