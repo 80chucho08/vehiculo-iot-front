@@ -276,7 +276,7 @@ const sourceFactories = {
     els: { status: $('giro-status'), calibrate: $('giro-calibrate'), readings: $('giro-readings') }, emit: emitFrom('giroscopio'), log
   }),
   voz: async () => (await import('./fuentes/voz-source.js')).createVozSource({
-    els: { status: $('voz-status'), record: $('voz-record'), text: $('voz-text'), send: $('voz-send'), provider: $('voz-provider'), proposal: $('voz-proposal'), confirm: $('voz-confirm'), discard: $('voz-discard') },
+    els: { status: $('voz-status'), record: $('voz-record'), recordLabel: $('voz-record-label'), finish: $('voz-finish'), cancel: $('voz-cancel'), wave: $('voz-wave'), progress: $('voz-progress'), time: $('voz-time'), text: $('voz-text'), send: $('voz-send'), provider: $('voz-provider'), proposal: $('voz-proposal'), confirm: $('voz-confirm'), discard: $('voz-discard') },
     emit: emitFrom('voz'), log, getToken: tokenActual
   })
 };

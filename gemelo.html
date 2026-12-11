@@ -122,11 +122,28 @@
         </div>
 
         <div class="fuente-panel" role="tabpanel" id="src-voz" aria-labelledby="tab-voz" hidden>
+          <div class="voz-mic">
+            <button type="button" class="btn-mic" id="voz-record" aria-pressed="false" aria-describedby="voz-status" disabled>
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
+              <span id="voz-record-label">Hablar</span>
+            </button>
+            <div class="voz-onda">
+              <canvas id="voz-wave" class="voz-wave" width="600" height="90" role="img" aria-label="Onda de audio en vivo"></canvas>
+              <div class="voz-progreso">
+                <div class="voz-barra" id="voz-progress" role="progressbar" aria-label="Tiempo de grabación (máximo 8 s)" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span></span></div>
+                <output id="voz-time">0.0 / 8 s</output>
+              </div>
+            </div>
+          </div>
           <div class="fila-botones">
-            <button type="button" class="tecla btn-primary" id="voz-record" aria-pressed="false" disabled>Hablar</button>
+            <button type="button" class="tecla" id="voz-finish" disabled>Finalizar</button>
+            <button type="button" class="tecla" id="voz-cancel" disabled>Cancelar</button>
             <label class="sr-only" for="voz-provider">Proveedor de IA</label><select id="voz-provider"></select>
           </div>
-          <div class="fila-botones"><label class="sr-only" for="voz-text">Orden escrita</label><input id="voz-text" type="text" maxlength="200" placeholder="o escribe: «sube la pala un segundo»" autocomplete="off"><button type="button" class="tecla" id="voz-send" disabled>Interpretar</button></div>
+          <details class="voz-texto">
+            <summary>Entrada de texto de prueba (sin micrófono)</summary>
+            <div class="fila-botones"><label class="sr-only" for="voz-text">Orden escrita</label><input id="voz-text" type="text" maxlength="200" placeholder="«sube la pala un segundo»" autocomplete="off"><button type="button" class="tecla" id="voz-send" disabled>Interpretar</button></div>
+          </details>
           <p class="fuente-estado" id="voz-status" role="status">Micrófono apagado.</p>
           <p class="propuesta">Propuesta: <strong id="voz-proposal">—</strong></p>
           <div class="fila-botones"><button type="button" class="tecla btn-primary" id="voz-confirm" disabled>Confirmar</button><button type="button" class="tecla" id="voz-discard" disabled>Descartar</button></div>

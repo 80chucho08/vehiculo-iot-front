@@ -36,7 +36,46 @@ export function validateVoiceProposal(raw, { minMs = SAFETY.voiceMinMs, maxMs = 
  */
 export function createVozSource({ els, emit, log, getToken }) {
   const ai = createAiClient({ baseUrl: VOICE_API_BASE, routes: VOICE_ROUTES, getToken, timeoutMs: AI_TIMEOUT_MS });
-  const audio = createAudioManager({ config: VOICE_CONFIG });
+  const maxMs = VOICE_CONFIG.maxRecordMs;
+  const g = els.wave?.getContext('2d');
+  function setProgress(ms) {
+    if (!els.progress) return;
+    els.progress.firstElementChild.style.width = `${Math.min(100, (ms / maxMs) * 100)}%`;
+    els.progress.setAttribute('aria-valuenow', (ms / 1000).toFixed(1));
+    els.time.textContent = `${(ms / 1000).toFixed(1)} / ${maxMs / 1000} s`;
+  }
+  function clearWave() {
+    if (!g) return;
+    const { width: w, height: h } = els.wave;
+    g.clearRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(140,150,160,.5)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  }
+  /** Onda en vivo: verde si hay voz por encima del umbral de silencio. */
+  function drawWave({ samples, level, elapsedMs }) {
+    setProgress(elapsedMs);
+    if (!g) return;
+    const { width: w, height: h } = els.wave;
+    g.clearRect(0, 0, w, h);
+    g.lineWidth = 2; g.strokeStyle = level > VOICE_CONFIG.silenceRms ? '#19c39c' : '#7a8794';
+    g.beginPath();
+    const step = samples.length / w;
+    for (let x = 0; x < w; x += 1) {
+      const y = h / 2 + samples[Math.floor(x * step)] * h * 1.6;
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  function setRecordingUi(on) {
+    els.record.classList.toggle('grabando', on);
+    els.record.setAttribute('aria-pressed', String(on));
+    if (els.recordLabel) els.recordLabel.textContent = on ? 'Grabando' : 'Hablar';
+    if (els.finish) els.finish.disabled = !on;
+    if (els.cancel) els.cancel.disabled = !on;
+    if (!on) { clearWave(); setProgress(0); }
+  }
+  const audio = createAudioManager({ config: VOICE_CONFIG, onLevel: drawWave });
+  clearWave();
   let enabled = false;
   let proposal = null; // { ...proposal, expires }
   let busy = false;
@@ -76,17 +115,21 @@ export function createVozSource({ els, emit, log, getToken }) {
     if (!enabled) return;
     if (audio.recording) { audio.finish(); return; }
     if (busy) return;
-    els.record.textContent = 'Terminar'; els.record.setAttribute('aria-pressed', 'true');
-    setStatus('Grabando… (máx. 8 s)');
+    if (!getToken()) { setStatus('Inicia sesión en Ajustes: el servicio de IA usa el token de la API.'); return; }
+    setRecordingUi(true);
+    setStatus(`Grabando… habla ahora (máx. ${maxMs / 1000} s). Pulsa de nuevo o «Finalizar» al terminar.`);
     try {
       const r = await audio.start();
+      setRecordingUi(false);
       const c = classifyRecording(r, VOICE_CONFIG);
       if (!c.ok) { setStatus(`No se envió: ${c.reason}`); return; }
       await interpret(r);
     } catch (e) {
-      if (e?.kind !== 'cancelled') setStatus(e.message);
-    } finally { els.record.textContent = 'Hablar'; els.record.setAttribute('aria-pressed', 'false'); }
+      setStatus(e?.kind === 'cancelled' ? 'Grabación cancelada.' : e.message);
+    } finally { setRecordingUi(false); }
   });
+  els.finish?.addEventListener('click', () => { if (audio.recording) audio.finish(); });
+  els.cancel?.addEventListener('click', () => { if (audio.recording) audio.cancel(); });
   els.send.addEventListener('click', () => {
     const text = els.text.value.trim();
     if (enabled && text && !busy) void interpret({ text });
@@ -105,11 +148,14 @@ export function createVozSource({ els, emit, log, getToken }) {
     name: 'voz',
     activate() {
       enabled = true;
-      for (const b of [els.record, els.send]) b.disabled = false;
-      setStatus(getToken() ? 'Listo: pulsa Hablar o escribe una orden.' : 'Inicia sesión en Ajustes para usar la IA.');
+      els.send.disabled = false;
+      const sup = audio.support();
+      els.record.disabled = !sup.ok;
+      if (!sup.ok) setStatus(`Micrófono no disponible: ${sup.reason}. Usa la entrada de texto de prueba.`);
+      else setStatus(getToken() ? 'Listo: pulsa Hablar y di la orden (p. ej. «sube la pala un segundo»).' : 'Inicia sesión en Ajustes para usar la IA.');
     },
     deactivate() {
-      enabled = false; audio.cancel(); ai.abort(); setProposal(null);
+      enabled = false; audio.cancel(); ai.abort(); setProposal(null); setRecordingUi(false);
       for (const b of [els.record, els.send]) b.disabled = true;
       setStatus('Micrófono apagado.');
     }
